@@ -504,8 +504,8 @@ header p{font-size:10px;color:#aaa;margin-top:1px}
           <input type="checkbox" id="ampmImg_use" onchange="scheduleAutoSave()" style="accent-color:#e94560">AM/PM을 이미지로 표시 (좌표 = 이미지 중심)
         </label>
         <div style="display:grid;grid-template-columns:30px 1fr;gap:4px;align-items:center;margin-top:4px">
-          <label style="font-size:9px;color:#666">AM</label><input type="text" id="ampmImg_am" value="image/ampm_am.png" oninput="scheduleAutoSave()" style="padding:4px 6px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
-          <label style="font-size:9px;color:#666">PM</label><input type="text" id="ampmImg_pm" value="image/ampm_pm.png" oninput="scheduleAutoSave()" style="padding:4px 6px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
+          <label style="font-size:9px;color:#666">AM</label><input type="text" id="ampmImg_am" value="image/bg_am.png" oninput="scheduleAutoSave()" style="padding:4px 6px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
+          <label style="font-size:9px;color:#666">PM</label><input type="text" id="ampmImg_pm" value="image/bg_pm.png" oninput="scheduleAutoSave()" style="padding:4px 6px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
         </div>
         <div style="margin-top:10px;padding:6px 8px;background:#0a0a1a;border:1px solid #2a2a4a;border-radius:4px">
           <label style="display:flex;align-items:center;gap:5px;font-size:10px;color:#eee;cursor:pointer">
@@ -1050,7 +1050,7 @@ function previewTimeGroup(ctx,timeTxt,ampm,ax,ay,ayA,ts,sx,sf){
   const st=ts.time,as=ts.amPm||ts.time,align=gs('tg_align')||'center',aFirst=(gs('tg_order')||'ampmFirst')!=='timeFirst';
   const m=(t,s)=>{ctx.font=s.weight+' '+Math.max(4,s.size*sf)+'px "'+s.font+'"';if('letterSpacing'in ctx)ctx.letterSpacing=s.letterSpacing||'0px';const w=ctx.measureText(t).width;if('letterSpacing'in ctx)ctx.letterSpacing='0px';return w;};
   const wT=(timeTxt&&st.enabled!==false)?m(timeTxt,st):0;
-  const img=ampm&&document.getElementById('ampmImg_use')?.checked&&window._psdAssets?window._psdAssets['ampm_'+ampm.toLowerCase()]:null;
+  const img=ampm&&document.getElementById('ampmImg_use')?.checked&&window._psdAssets?window._psdAssets['bg_'+ampm.toLowerCase()]:null;
   const wA=ampm?(img?img.width*sx:(as.enabled!==false?m(ampm,as):0)):0;
   const gap=(wT&&wA)?(+gs('tg_gap')||0)*sx:0,total=wA+gap+wT;if(!total)return;
   const rad=st.rotate?st.rotate*Math.PI/180:0;ctx.save();ctx.translate(ax,ay);if(rad)ctx.rotate(rad);
@@ -1111,7 +1111,7 @@ function redraw(){
       const previewAmPmMode=document.getElementById('previewAmPm')?.value||'AM';
       if(_tgOn){previewTimeGroup(ctx,_t24?S_TIME:to12HourPreview(S_TIME),(_t24||previewAmPmMode==='OFF')?'':previewAmPmMode,(bxR+_gic('ic_time_x'))*sx,(byR+_gic('ic_time_y'))*sy,(ampmX||ampmY)?(byR+ampmY)*sy:null,ts,sx,sf);}
       else drawPText(ctx,_t24?S_TIME:to12HourPreview(S_TIME),(bxR+_gic('ic_time_x'))*sx,(byR+_gic('ic_time_y'))*sy,ts.time,sf);
-      if(!_tgOn&&!_t24&&(ampmX||ampmY)&&previewAmPmMode!=='OFF'){const _ai=document.getElementById('ampmImg_use')?.checked&&window._psdAssets&&window._psdAssets['ampm_'+previewAmPmMode.toLowerCase()];if(_ai){const _w=_ai.width*sx,_h=_ai.height*sy;ctx.drawImage(_ai,(bxR+ampmX)*sx-_w/2,(byR+ampmY)*sy-_h/2,_w,_h);}else drawPText(ctx,previewAmPmMode,(bxR+ampmX)*sx,(byR+ampmY)*sy,ts.amPm||ts.time,sf);}
+      if(!_tgOn&&!_t24&&(ampmX||ampmY)&&previewAmPmMode!=='OFF'){const _ai=document.getElementById('ampmImg_use')?.checked&&window._psdAssets&&window._psdAssets['bg_'+previewAmPmMode.toLowerCase()];if(_ai){const _w=_ai.width*sx,_h=_ai.height*sy;ctx.drawImage(_ai,(bxR+ampmX)*sx-_w/2,(byR+ampmY)*sy-_h/2,_w,_h);}else drawPText(ctx,previewAmPmMode,(bxR+ampmX)*sx,(byR+ampmY)*sy,ts.amPm||ts.time,sf);}
       const icX=(bxR+_gic('ic_icon_x'))*sx,icY=(byR+_gic('ic_icon_y'))*sy,icW=gi('is_w')*sx,icH=gi('is_h')*sy;
       if(icW>0&&icH>0){ctx.save();ctx.strokeStyle='#00ff00';ctx.lineWidth=1;ctx.setLineDash([3,2]);ctx.strokeRect(icX,icY,icW,icH);ctx.setLineDash([]);ctx.restore();}
     });
@@ -1225,7 +1225,7 @@ function generate(useFolder=false){
     iconSize,artistLabelCoords,artistCoords,
     artistBgImage:artistBgUse?(gs('artistBg_path')||'image/artist_bg.png'):null,
     artistBgUse,artistBgAlign,artistPadding,artistBgSlice,dayConfig,time24h,
-    amPmImage:document.getElementById('ampmImg_use')?.checked?{AM:gs('ampmImg_am')||'image/ampm_am.png',PM:gs('ampmImg_pm')||'image/ampm_pm.png'}:null,
+    amPmImage:document.getElementById('ampmImg_use')?.checked?{AM:gs('ampmImg_am')||'image/bg_am.png',PM:gs('ampmImg_pm')||'image/bg_pm.png'}:null,
     dayDatePad:document.getElementById('dayDatePad')?.checked||false,
     artistTextOffsetY:(()=>{const v=document.getElementById('abt_dy')?.value;return(v===''||v==null)?2:+v;})(),
     timeGroup:document.getElementById('tg_use')?.checked?{align:gs('tg_align')||'center',order:gs('tg_order')||'ampmFirst',gap:+gs('tg_gap')||0}:null,
@@ -1749,6 +1749,8 @@ function applyState(s){
     const el=document.getElementById('showTextPreview');
     if(el)el.checked=true;
   }
+  // 예전 이름(ampm_am/pm.png) 프리셋은 새 이름으로 변환
+  ['ampmImg_am','ampmImg_pm'].forEach(id=>{const el=document.getElementById(id);if(el&&/ampm_(am|pm)\.png$/.test(el.value))el.value=el.value.replace(/ampm_(am|pm)\.png$/,'bg_$1.png');});
   if(s.artistBg_use!==undefined){const cb=document.getElementById('artistBg_use');if(cb)cb.checked=!!s.artistBg_use;}
   if(s.artistBg_align){const sel=document.getElementById('artistBg_align');if(sel)sel.value=s.artistBg_align;}
   // 플랫폼 아이콘 src 복원 시 레이블 업데이트
@@ -2166,8 +2168,8 @@ async function applyPsd(psd){
 
   // ---------- 7) AM/PM 이미지 ----------
   if(ampmFirst&&(ampmFirst.am||ampmFirst.pm)){
-    [['am',ampmFirst.am],['pm',ampmFirst.pm]].forEach(([k,l])=>{if(!l)return;const b=_bounds(l);const c=_canvas(b.w,b.h);_drawLayer(c.getContext('2d'),l,b.x,b.y,false);const st=_enabledStrokes(l);A['ampm_'+k]=_bakeStrokes(c,st).canvas;});
-    _setVal('ampmImg_use',true);_setVal('ampmImg_am','image/ampm_am.png');_setVal('ampmImg_pm','image/ampm_pm.png');
+    [['am',ampmFirst.am],['pm',ampmFirst.pm]].forEach(([k,l])=>{if(!l)return;const b=_bounds(l);const c=_canvas(b.w,b.h);_drawLayer(c.getContext('2d'),l,b.x,b.y,false);const st=_enabledStrokes(l);A['bg_'+k]=_bakeStrokes(c,st).canvas;});
+    _setVal('ampmImg_use',true);_setVal('ampmImg_am','image/bg_am.png');_setVal('ampmImg_pm','image/bg_pm.png');
     if(!ampmFirst.am||!ampmFirst.pm)warn('AM/PM 중 하나만 있음 → 없는 쪽은 텍스트로 표시');
   }else{_setVal('ampmImg_use',false);}
 
