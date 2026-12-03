@@ -440,7 +440,7 @@ header p{font-size:10px;color:#aaa;margin-top:1px}
       </div>
       <div style="display:flex;align-items:center;gap:8px;margin-top:5px">
         <label style="font-size:10px;color:#aaa;white-space:nowrap">textMaxWidth</label>
-        <input type="number" id="textMaxWidth" value="210" oninput="scheduleAutoSave()" style="flex:1;padding:5px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:11px;outline:none">
+        <input type="number" id="textMaxWidth" value="210" oninput="scheduleAutoSave();redraw()" title="메인/서브 타이틀이 이 폭(px)을 넘으면 다음 줄로 넘어갑니다" style="flex:1;padding:5px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:11px;outline:none">
       </div>
     </div>
     <div class="sec">
@@ -1174,7 +1174,19 @@ function onTimeGroupAlignChange(){
   scheduleAutoSave();redraw();
 }
 function to12HourPreview(t){const m=(t||'').match(/^(\d{1,2}):(\d{2})$/);if(!m)return t;let h=parseInt(m[1],10);if(isNaN(h))return t;h=h%12;if(h===0)h=12;return h+':'+m[2];}
-function drawPText(ctx,text,x,y,style,sf){if(!style||style.enabled===false)return;const px=Math.max(4,style.size*sf);const rad=style.rotate?style.rotate*Math.PI/180:0;if(rad){ctx.save();ctx.translate(x,y);ctx.rotate(rad);x=0;y=0;}ctx.font=style.weight+' '+px+'px "'+style.font+'"';ctx.fillStyle=style.color;ctx.textAlign=style.align;ctx.textBaseline='middle';if('letterSpacing'in ctx)ctx.letterSpacing=(style.letterSpacing||'0px');if(style.shadow){const s=style.shadow;ctx.shadowColor=s.color||'rgba(0,0,0,0.5)';ctx.shadowBlur=(s.blur||0)*sf;ctx.shadowOffsetX=(s.x||0)*sf;ctx.shadowOffsetY=(s.y||0)*sf;}if(style.strokes&&style.strokes.length){ctx.lineJoin='round';for(const _s of style.strokes){ctx.strokeStyle=_s.color;ctx.lineWidth=_s.width*2*sf;ctx.strokeText(text,x,y);}}if(style.strokeColor&&style.strokeWidth){ctx.strokeStyle=style.strokeColor;ctx.lineWidth=style.strokeWidth*sf;ctx.lineJoin='round';ctx.strokeText(text,x,y);}ctx.fillText(text,x,y);ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;if('letterSpacing'in ctx)ctx.letterSpacing='0px';if(rad)ctx.restore();}
+function drawPText(ctx,text,x,y,style,sf){if(!style||style.enabled===false)return;const px=Math.max(4,style.size*sf);const rad=style.rotate?style.rotate*Math.PI/180:0;if(rad){ctx.save();ctx.translate(x,y);ctx.rotate(rad);x=0;y=0;}ctx.font=style.weight+' '+px+'px "'+style.font+'"';ctx.fillStyle=style.color;ctx.textAlign=style.align;ctx.textBaseline='middle';if('letterSpacing'in ctx)ctx.letterSpacing=style.letterSpacing?(parseFloat(style.letterSpacing)*sf)+'px':'0px';if(style.shadow){const s=style.shadow;ctx.shadowColor=s.color||'rgba(0,0,0,0.5)';ctx.shadowBlur=(s.blur||0)*sf;ctx.shadowOffsetX=(s.x||0)*sf;ctx.shadowOffsetY=(s.y||0)*sf;}if(style.strokes&&style.strokes.length){ctx.lineJoin='round';for(const _s of style.strokes){ctx.strokeStyle=_s.color;ctx.lineWidth=_s.width*2*sf;ctx.strokeText(text,x,y);}}if(style.strokeColor&&style.strokeWidth){ctx.strokeStyle=style.strokeColor;ctx.lineWidth=style.strokeWidth*sf;ctx.lineJoin='round';ctx.strokeText(text,x,y);}ctx.fillText(text,x,y);ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;if('letterSpacing'in ctx)ctx.letterSpacing='0px';if(rad)ctx.restore();}
+// 결과물 wrapText와 같은 규칙: '//' 줄바꿈 + textMaxWidth 넘으면 글자 단위 줄바꿈, 여러 줄은 y를 중심으로 위아래 배치
+function drawPWrap(ctx,text,x,y,maxW,style,sf){
+  if(!style||style.enabled===false||!text)return;
+  const px=Math.max(4,style.size*sf);const rad=style.rotate?style.rotate*Math.PI/180:0;
+  ctx.save();if(rad){ctx.translate(x,y);ctx.rotate(rad);x=0;y=0;}
+  ctx.font=style.weight+' '+px+'px "'+style.font+'"';if('letterSpacing'in ctx)ctx.letterSpacing=style.letterSpacing?(parseFloat(style.letterSpacing)*sf)+'px':'0px';
+  const lines=[];String(text).split('//').map(t=>t.trim()).forEach(para=>{let line='';for(const ch of [...para]){const t=line+ch;if(ctx.measureText(t).width>maxW&&line.length>0){lines.push(line);line=ch;}else line=t;}if(line.length>0)lines.push(line);});
+  if('letterSpacing'in ctx)ctx.letterSpacing='0px';
+  const lh=px*(style.lineHeight||1.4),sy0=y-((lines.length-1)*lh)/2;
+  lines.forEach((ln,i)=>drawPText(ctx,ln,x,sy0+i*lh,Object.assign({},style,{rotate:0}),sf));
+  ctx.restore();
+}
 async function injectAndLoadFonts(){const fonts=getFontEntries();fonts.forEach(f=>{const styleId='dyn-font-'+f.family.replace(/\s/g,'_');if(!document.getElementById(styleId)){const s=document.createElement('style');s.id=styleId;s.textContent="@font-face{font-family:'"+f.family+"';src:url('"+f.src+"') format('"+f.fmt+"');font-weight:"+f.weight+";font-display:swap;}";document.head.appendChild(s);}});await document.fonts.ready;await Promise.all(fonts.map(f=>document.fonts.load(f.weight+' 16px "'+f.family+'"').catch(()=>{})));}
 
 function redraw(){
@@ -1207,8 +1219,10 @@ function redraw(){
       }
       if(isOnSample){drawPText(ctx,String(+S_DATE+i),(bxR+_gic('ic_date_on_x'))*sx,(byR+_gic('ic_date_on_y'))*sy,ts.dayDateOn,sf);}else{drawPText(ctx,String(+S_DATE+i),(bxR+_gic('ic_date_off_x'))*sx,(byR+_gic('ic_date_off_y'))*sy,ts.dayDateOff,sf);}
       if(!isOnSample&&window._psdAssets)return;
-      drawPText(ctx,S_TITLE,(bxR+_gic('ic_title_x'))*sx,(byR+_gic('ic_title_y'))*sy,ts.mainTitle,sf);
-      drawPText(ctx,S_SUB,(bxR+_gic('ic_sub_x'))*sx,(byR+_gic('ic_sub_y'))*sy,ts.subTitle,sf);
+      const _tmw=gi('textMaxWidth')||210,_subOn=ts.subTitle&&ts.subTitle.enabled!==false&&S_SUB;
+      const _ty=_subOn?_gic('ic_title_y'):(_gic('ic_title_y')+_gic('ic_sub_y'))/2;   // 결과물과 같음: 서브가 없으면 제목은 두 좌표의 가운데
+      drawPWrap(ctx,S_TITLE,(bxR+_gic('ic_title_x'))*sx,(byR+_ty)*sy,_tmw*sx,ts.mainTitle,sf);
+      if(_subOn)drawPWrap(ctx,S_SUB,(bxR+_gic('ic_sub_x'))*sx,(byR+_gic('ic_sub_y'))*sy,_tmw*sx,ts.subTitle,sf);
       const _t24=document.getElementById('time24h')?.checked;
       const _tgOn=document.getElementById('tg_use')?.checked;
       const ampmX=_gic('ic_ampm_x'),ampmY=_gic('ic_ampm_y');
