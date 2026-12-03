@@ -975,6 +975,7 @@ function addFontEntry(data={}){
   const _lbl=document.getElementById('fe_'+idx+'_srclabel');
   if(data.src&&data.src.startsWith('data:')){if(_lbl)_lbl.textContent='✅ base64 내장됨';}
   else if(data.filename){if(_lbl)_lbl.textContent='✅ font/'+data.filename;}
+  else if(data.family){if(_lbl)_lbl.textContent='☁ Adobe/웹 폰트 (파일 없음 · Kit에서 불러옴)';}
   refreshFontDropdowns();scheduleAutoSave();
 }
 function onFontFileUpload(idx, event){
@@ -1017,6 +1018,7 @@ function onFontFilenameInput(idx){
 function onFontPaste(idx){const code=document.getElementById('fe_'+idx+'_paste')?.value||'';if(!code.includes('@font-face'))return;const{family,src,fmt,weight,display}=parseFontFace(code);if(family)document.getElementById('fe_'+idx+'_family').value=family;if(src)document.getElementById('fe_'+idx+'_src').value=src;if(fmt)document.getElementById('fe_'+idx+'_fmt').value=fmt;if(weight)document.getElementById('fe_'+idx+'_weight').value=weight;if(display)document.getElementById('fe_'+idx+'_display').value=display;refreshFontDropdowns();scheduleAutoSave();}
 function removeFontEntry(idx){document.getElementById('fe_'+idx)?.remove();fontEntries[idx]=null;refreshFontDropdowns();scheduleAutoSave();}
 function getFontEntries(){return fontEntries.map((_,idx)=>{const el=document.getElementById('fe_'+idx);if(!el)return null;const filename=(document.getElementById('fe_'+idx+'_filename')?.value||'').trim();const src=document.getElementById('fe_'+idx+'_src')?.value.trim()||'';const effectiveSrc=src||(filename?('font/'+filename):'');return{family:document.getElementById('fe_'+idx+'_family')?.value.trim()||'',src:effectiveSrc,filename:filename,fmt:document.getElementById('fe_'+idx+'_fmt')?.value.trim()||'woff2',weight:document.getElementById('fe_'+idx+'_weight')?.value.trim()||'normal',display:document.getElementById('fe_'+idx+'_display')?.value.trim()||'swap'};}).filter(f=>f&&f.family&&f.src);}
+function getFontEntriesForSave(){return fontEntries.map((_,idx)=>{const el=document.getElementById('fe_'+idx);if(!el)return null;const filename=(document.getElementById('fe_'+idx+'_filename')?.value||'').trim();const src=document.getElementById('fe_'+idx+'_src')?.value.trim()||'';return{family:document.getElementById('fe_'+idx+'_family')?.value.trim()||'',src:src||(filename?('font/'+filename):''),filename:filename,fmt:document.getElementById('fe_'+idx+'_fmt')?.value.trim()||'woff2',weight:document.getElementById('fe_'+idx+'_weight')?.value.trim()||'normal',display:document.getElementById('fe_'+idx+'_display')?.value.trim()||'swap'};}).filter(f=>f&&f.family);}
 function getRegisteredFonts(){const names=[];fontEntries.forEach((_,idx)=>{const el=document.getElementById('fe_'+idx);if(!el)return;const v=document.getElementById('fe_'+idx+'_family')?.value.trim();if(v&&!names.includes(v))names.push(v);});return names;}
 function refreshFontDropdowns(){const fonts=getRegisteredFonts();TS_DEFS.forEach(ts=>{const sel=document.getElementById('ts_'+ts.id+'_font_sel'),txt=document.getElementById('ts_'+ts.id+'_font');if(!sel||!txt)return;const cur=txt.value;sel.innerHTML='<option value="">-- 직접입력 --</option>'+fonts.map(f=>'<option value="'+f+'"'+(cur===f?' selected':'')+'>'+f+'</option>').join('');const subSel=document.getElementById('ts_'+ts.id+'_subFont');if(!subSel)return;const curSub=subSel.value;subSel.innerHTML='<option value="">-- 미지정 (반응없음) --</option>'+fonts.map(f=>'<option value="'+f+'"'+(curSub===f?' selected':'')+'>'+f+'</option>').join('');});}
 
@@ -1718,7 +1720,7 @@ function collectState(){
   s._showArtBy=document.getElementById('show_artby')?.checked!==false;
   s._sampleArtby=document.getElementById('sample_artby')?.value||'ART BY';
   s.time24h=document.getElementById('time24h')?.checked||false;
-  s._fonts=getFontEntries();
+  s._fonts=getFontEntriesForSave();
   return s;
 }
 function applyState(s){
