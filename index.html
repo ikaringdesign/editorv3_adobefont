@@ -644,7 +644,7 @@ header p{font-size:10px;color:#aaa;margin-top:1px}
         <label style="display:flex;align-items:center;gap:5px;font-size:10px;color:#aaa;cursor:pointer;margin-top:6px">
           <input type="checkbox" id="artistBg_keepH" onchange="scheduleAutoSave();redraw()" style="accent-color:#e94560">배경 높이를 이미지 원래 높이로 고정 (위아래 찌그러짐 방지)
         </label>
-        <input type="hidden" id="abg_w" value=""><input type="hidden" id="abg_h" value="">
+        <input type="hidden" id="abg_w" value=""><input type="hidden" id="abg_h" value=""><input type="hidden" id="abg_data" value="">
         <div id="abg_info" class="note" style="margin-top:4px"></div>
         <canvas id="abg_preview" width="260" height="10" style="display:none;width:100%;margin-top:4px;background:repeating-conic-gradient(#222 0 25%,#333 0 50%) 0 0/12px 12px;border-radius:4px"></canvas>
         <div style="display:grid;grid-template-columns:34px 1fr 1fr 1fr 1fr;gap:4px;align-items:center;margin-top:4px">
@@ -1104,8 +1104,16 @@ function draw3SliceEditor(ctx,img,x,y,w,h,L,R){
   ctx.drawImage(img,0,0,L,img.height,x,y,L,h);ctx.drawImage(img,L,0,sw,img.height,x+L-0.5,y,dw+1,h);ctx.drawImage(img,L+sw,0,R,img.height,x+L+dw,y,R,h);
 }
 function artistBgEditorImg(){return window._artistBgImg||(window._psdAssets&&window._psdAssets.artist_bg)||null;}
+function restoreArtistBgImg(){
+  const d=document.getElementById('abg_data')?.value||'';if(!d.startsWith('data:')){drawSlicePreview();return;}
+  const img=new Image();img.onload=()=>{window._artistBgImg=img;
+    const info=document.getElementById('abg_info');if(info&&!info.textContent)info.textContent='저장된 artist_bg '+img.width+'×'+img.height+'px (좌 '+gi('abs_left')+' / 우 '+gi('abs_right')+')';
+    drawSlicePreview();redraw();};img.src=d;
+}
 function applyDetectedSlices(img,src){
   const r=detectStretchSlices(img);if(!r)return;
+  window._artistBgImg=img;
+  try{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;c.getContext('2d').drawImage(img,0,0);_setValSafe('abg_data',c.toDataURL('image/png'));}catch(_){}
   _setValSafe('abs_left',r.L);_setValSafe('abs_right',r.R);_setValSafe('abg_w',r.w);_setValSafe('abg_h',r.h);
   const kh=document.getElementById('artistBg_keepH');if(kh)kh.checked=true;
   const info=document.getElementById('abg_info');
@@ -1235,10 +1243,12 @@ function redraw(){
       ctx.font=nStyle.weight+' '+px+'px "'+nStyle.font+'"';ctx.textBaseline='middle';
       const nameW=ctx.measureText(S_ART).width;
       const totalW=artbyW+nameW;
-      const _bgImg=document.getElementById('artistBg_use')?.checked?artistBgEditorImg():null;
+      const _bgOn=document.getElementById('artistBg_use')?.checked;
+      const _bgImg=_bgOn?artistBgEditorImg():null;
+      const _bgH=_bgImg?_bgImg.height:gi('abg_h'),_bgKnown=_bgOn&&(_bgImg||_bgH>0);
       const _sL=gi('abs_left'),_sR=gi('abs_right');
       let boxW=totalW+(padL+padR)*sx,boxH=(Math.max(px,abpx)+(padT+padB)*sy);
-      if(_bgImg){if(document.getElementById('artistBg_keepH')?.checked)boxH=_bgImg.height*sy;boxW=Math.max(boxW,(_sL+_sR+1)*sx);}
+      if(_bgKnown){if(document.getElementById('artistBg_keepH')?.checked&&_bgH>0)boxH=_bgH*sy;boxW=Math.max(boxW,(_sL+_sR+1)*sx);}
       let boxX;
       if(nStyle.align==='left')boxX=0;
       else if(nStyle.align==='center')boxX=-boxW/2;
@@ -1249,6 +1259,7 @@ function redraw(){
       ctx.translate(acx*sx,acy*sy);
       if(rad)ctx.rotate(rad);
       if(_bgImg){ctx.save();ctx.scale(sx,sy);draw3SliceEditor(ctx,_bgImg,boxX/sx,boxY/sy,boxW/sx,boxH/sy,_sL,_sR);ctx.restore();}
+      else if(_bgOn){ctx.save();ctx.strokeStyle='#ff00ff';ctx.lineWidth=1;ctx.setLineDash([4,3]);ctx.strokeRect(boxX,boxY,boxW,boxH);ctx.restore();}
       const _dy=document.getElementById('abt_dy')?.value;const midY=boxY+padT*sy+(boxH-(padT+padB)*sy)/2+((_dy===''||_dy==null)?2:+_dy)*sy;
       let curX=boxX+padL*sx;
       ctx.textBaseline='middle';
@@ -1772,7 +1783,7 @@ function collectState(){
    'ic_date_on_x','ic_date_on_y','ic_date_off_x','ic_date_off_y',
    'ic_title_x','ic_title_y','ic_sub_x','ic_sub_y',
    'ic_time_x','ic_time_y','ic_icon_x','ic_icon_y','ic_ampm_x','ic_ampm_y','textMaxWidth',
-   'abs_left','abs_right','abp_x','abp_y','abp_r','abp_b','abt_dy','abg_w','abg_h','artistBg_align','artistBg_path',
+   'abs_left','abs_right','abp_x','abp_y','abp_r','abp_b','abt_dy','abg_w','abg_h','abg_data','artistBg_align','artistBg_path',
    'pi_chzzk_src','pi_youtube_src','pi_twitch_src','pi_soop_src','pi_cime_src',
    'ampmImg_am','ampmImg_pm','td_monthCase','tg_align','tg_order','tg_gap','tg_boxes'
   ].forEach(id=>{const el=document.getElementById(id);if(el)s[id]=el.value;});
@@ -1862,7 +1873,7 @@ function applyState(s){
   {const cb=document.getElementById('td_split');if(cb){if(s.td_split)cb.dataset.touched='1';syncTdSplitVisual();}}
   if(s.abp_r===undefined&&s.abp_x!==undefined){const el=document.getElementById('abp_r');if(el)el.value=s.abp_x;}
   if(s.abp_b===undefined&&s.abp_y!==undefined){const el=document.getElementById('abp_b');if(el)el.value=s.abp_y;}
-  setTimeout(drawSlicePreview,0);
+  window._artistBgImg=null;setTimeout(restoreArtistBgImg,0);
   if(s.artistBg_use!==undefined){const cb=document.getElementById('artistBg_use');if(cb)cb.checked=!!s.artistBg_use;}
   if(s.artistBg_align){const sel=document.getElementById('artistBg_align');if(sel)sel.value=s.artistBg_align;}
   // 플랫폼 아이콘 src 복원 시 레이블 업데이트
