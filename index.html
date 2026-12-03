@@ -472,6 +472,14 @@ header p{font-size:10px;color:#aaa;margin-top:1px}
           <input type="number" id="td_ed_x" value="0" style="padding:4px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
           <input type="number" id="td_ed_y" value="0" style="padding:4px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
         </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:8px">
+          <label style="display:flex;align-items:center;gap:5px;font-size:10px;color:#eee;cursor:pointer;flex:1">
+            <input type="checkbox" id="td_monthAbbr" onchange="scheduleAutoSave();redraw()" style="accent-color:#e94560">월을 영문 3글자로 표시 (03 → MAR)
+          </label>
+          <select id="td_monthCase" onchange="scheduleAutoSave();redraw()" title="대소문자" style="padding:3px 4px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none">
+            <option value="upper">MAR</option><option value="title">Mar</option><option value="lower">mar</option>
+          </select>
+        </div>
         <label style="display:flex;align-items:center;gap:5px;font-size:10px;color:#eee;cursor:pointer;margin-top:8px">
           <input type="checkbox" id="td_split" onchange="onTdSplitChange()" style="accent-color:#e94560">시작일 / 종료일 폰트 디자인 따로 지정
         </label>
@@ -571,36 +579,42 @@ header p{font-size:10px;color:#aaa;margin-top:1px}
         </div>
       </div>
       <div class="coord-block" style="margin-top:6px;">
-        <div style="font-size:9px;color:#e94560;font-weight:bold;margin-bottom:6px;">🖼 플랫폼 아이콘 업로드 (base64 내장)</div>
-        <div style="font-size:8px;color:#666;margin-bottom:6px;">업로드하면 생성 시 이미지 파일 없이도 아이콘 표시</div>
-        <div style="display:grid;grid-template-columns:40px 1fr 60px;gap:4px;align-items:center;">
+        <div style="font-size:9px;color:#e94560;font-weight:bold;margin-bottom:6px;">🖼 플랫폼 아이콘</div>
+        <div style="font-size:8px;color:#666;margin-bottom:6px;line-height:1.5">📂 = image/ 폴더 파일 사용 (PSD에서 추출한 icon_*.png)<br>📁업로드 = 이미지를 HTML에 직접 내장 · ↺ = 업로드 지우고 image/ 폴더로 되돌리기</div>
+        <button class="btn-sm" style="width:100%;margin-bottom:6px" onclick="resetAllPlatformIcons()">↺ 전체 image/ 폴더 기준으로 되돌리기</button>
+        <div style="display:grid;grid-template-columns:40px 1fr 50px 24px;gap:4px;align-items:center;">
           <span style="font-size:9px;color:#aaa">치지직</span>
           <span id="pi_chzzk_label" style="font-size:8px;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">미업로드</span>
           <button onclick="document.getElementById('pi_chzzk_file').click()" style="font-size:8px;padding:2px 4px;background:#0f3460;border:1px solid #2a2a4a;border-radius:3px;color:#aaa;cursor:pointer;">📁업로드</button>
+          <button onclick="resetPlatformIcon('chzzk')" title="업로드 지우고 image/icon_chzzk.png 사용" style="font-size:9px;padding:2px 0;background:#0f3460;border:1px solid #2a2a4a;border-radius:3px;color:#88aaff;cursor:pointer;">↺</button>
           <input type="file" id="pi_chzzk_file" accept="image/*" style="display:none" onchange="onPlatformIconUpload('chzzk',event)">
           <input type="hidden" id="pi_chzzk_src">
 
           <span style="font-size:9px;color:#aaa">유튜브</span>
           <span id="pi_youtube_label" style="font-size:8px;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">미업로드</span>
           <button onclick="document.getElementById('pi_youtube_file').click()" style="font-size:8px;padding:2px 4px;background:#0f3460;border:1px solid #2a2a4a;border-radius:3px;color:#aaa;cursor:pointer;">📁업로드</button>
+          <button onclick="resetPlatformIcon('youtube')" title="업로드 지우고 image/icon_youtube.png 사용" style="font-size:9px;padding:2px 0;background:#0f3460;border:1px solid #2a2a4a;border-radius:3px;color:#88aaff;cursor:pointer;">↺</button>
           <input type="file" id="pi_youtube_file" accept="image/*" style="display:none" onchange="onPlatformIconUpload('youtube',event)">
           <input type="hidden" id="pi_youtube_src">
 
           <span style="font-size:9px;color:#aaa">트위치</span>
           <span id="pi_twitch_label" style="font-size:8px;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">미업로드</span>
           <button onclick="document.getElementById('pi_twitch_file').click()" style="font-size:8px;padding:2px 4px;background:#0f3460;border:1px solid #2a2a4a;border-radius:3px;color:#aaa;cursor:pointer;">📁업로드</button>
+          <button onclick="resetPlatformIcon('twitch')" title="업로드 지우고 image/icon_twitch.png 사용" style="font-size:9px;padding:2px 0;background:#0f3460;border:1px solid #2a2a4a;border-radius:3px;color:#88aaff;cursor:pointer;">↺</button>
           <input type="file" id="pi_twitch_file" accept="image/*" style="display:none" onchange="onPlatformIconUpload('twitch',event)">
           <input type="hidden" id="pi_twitch_src">
 
           <span style="font-size:9px;color:#aaa">숲(SOOP)</span>
           <span id="pi_soop_label" style="font-size:8px;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">미업로드</span>
           <button onclick="document.getElementById('pi_soop_file').click()" style="font-size:8px;padding:2px 4px;background:#0f3460;border:1px solid #2a2a4a;border-radius:3px;color:#aaa;cursor:pointer;">📁업로드</button>
+          <button onclick="resetPlatformIcon('soop')" title="업로드 지우고 image/icon_soop.png 사용" style="font-size:9px;padding:2px 0;background:#0f3460;border:1px solid #2a2a4a;border-radius:3px;color:#88aaff;cursor:pointer;">↺</button>
           <input type="file" id="pi_soop_file" accept="image/*" style="display:none" onchange="onPlatformIconUpload('soop',event)">
           <input type="hidden" id="pi_soop_src">
 
           <span style="font-size:9px;color:#aaa">씨미</span>
           <span id="pi_cime_label" style="font-size:8px;color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">미업로드</span>
           <button onclick="document.getElementById('pi_cime_file').click()" style="font-size:8px;padding:2px 4px;background:#0f3460;border:1px solid #2a2a4a;border-radius:3px;color:#aaa;cursor:pointer;">📁업로드</button>
+          <button onclick="resetPlatformIcon('cime')" title="업로드 지우고 image/icon_cime.png 사용" style="font-size:9px;padding:2px 0;background:#0f3460;border:1px solid #2a2a4a;border-radius:3px;color:#88aaff;cursor:pointer;">↺</button>
           <input type="file" id="pi_cime_file" accept="image/*" style="display:none" onchange="onPlatformIconUpload('cime',event)">
           <input type="hidden" id="pi_cime_src">
         </div>
@@ -625,11 +639,13 @@ header p{font-size:10px;color:#aaa;margin-top:1px}
           <input type="number" id="abs_left" value="32" style="padding:4px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
           <input type="number" id="abs_right" value="32" style="padding:4px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
         </div>
-        <div style="display:grid;grid-template-columns:70px 1fr 1fr;gap:4px;align-items:center;margin-top:4px">
-          <span></span><span style="font-size:9px;color:#666;text-align:center">X(좌우)</span><span style="font-size:9px;color:#666;text-align:center">Y(상하)</span>
+        <div style="display:grid;grid-template-columns:34px 1fr 1fr 1fr 1fr;gap:4px;align-items:center;margin-top:4px">
+          <span></span><span style="font-size:9px;color:#666;text-align:center">좌</span><span style="font-size:9px;color:#666;text-align:center">우</span><span style="font-size:9px;color:#666;text-align:center">상</span><span style="font-size:9px;color:#666;text-align:center">하</span>
           <label style="font-size:9px;color:#666">패딩</label>
-          <input type="number" id="abp_x" value="21" style="padding:4px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
-          <input type="number" id="abp_y" value="12" style="padding:4px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
+          <input type="number" id="abp_x" value="21" min="0" oninput="scheduleAutoSave()" title="왼쪽 패딩" style="padding:4px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
+          <input type="number" id="abp_r" value="21" min="0" oninput="scheduleAutoSave()" title="오른쪽 패딩" style="padding:4px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
+          <input type="number" id="abp_y" value="12" min="0" oninput="scheduleAutoSave()" title="위쪽 패딩" style="padding:4px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
+          <input type="number" id="abp_b" value="12" min="0" oninput="scheduleAutoSave()" title="아래쪽 패딩" style="padding:4px;border-radius:3px;border:1px solid #2a2a4a;background:#0f3460;color:#eee;font-size:10px;outline:none;width:100%">
         </div>
         <div style="display:grid;grid-template-columns:70px 1fr;gap:4px;align-items:center;margin-top:4px">
           <label style="font-size:9px;color:#666" title="라벨 안에서 글자만 위아래로 이동. 음수 = 위로">글자 Y 보정</label>
@@ -1060,6 +1076,10 @@ function toR(v,axis){return Math.round(v*(axis==='x'?+document.getElementById('r
 function setMode(t){document.getElementById('modeLabel').textContent=t;}
 function gi(id){return+(document.getElementById(id)?.value||0);}
 function parseStrokes(str){return String(str||'').split(',').map(t=>t.trim()).filter(Boolean).map(t=>{const m=t.match(/^(#[0-9a-fA-F]{3,8})\s*:\s*([\d.]+)$/);return m?{color:m[1],width:parseFloat(m[2])}:null;}).filter(s=>s&&s.width>0);}
+function padVal(id,def){const v=document.getElementById(id)?.value;return(v===''||v==null||isNaN(+v))?def:+v;}
+function artistPad4(){return[padVal('abp_x',21),padVal('abp_y',12),padVal('abp_r',padVal('abp_x',21)),padVal('abp_b',padVal('abp_y',12))];}
+const MONTH_ABBR=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+function fmtTopMonth(m,on,cs){const n=parseInt(m,10);if(!on||!(n>=1&&n<=12))return m;const a=MONTH_ABBR[n-1];return cs==='lower'?a.toLowerCase():cs==='title'?a[0]+a.slice(1).toLowerCase():a;}
 function gs(id){return(document.getElementById(id)?.value||'').trim();}
 
 function getPreviewTextStyles(){
@@ -1146,7 +1166,7 @@ function redraw(){
     const smx=gi('td_sm_x'),smy=gi('td_sm_y'),sdx=gi('td_sd_x'),sdy=gi('td_sd_y');
     const emx=gi('td_em_x'),emy=gi('td_em_y'),edx=gi('td_ed_x'),edy=gi('td_ed_y');
     const _tdSplit=document.getElementById('td_split')?.checked;const _tmE=_tdSplit?ts.topMonthEnd:ts.topMonth,_tdE=_tdSplit?ts.topDayEnd:ts.topDay;
-    if(smx||smy||sdx||sdy||emx||emy||edx||edy){if(smx||smy)drawPText(ctx,'03',smx*sx,smy*sy,ts.topMonth,sf);if(emx||emy)drawPText(ctx,'03',emx*sx,emy*sy,_tmE,sf);if(sdx||sdy)drawPText(ctx,'10',sdx*sx,sdy*sy,ts.topDay,sf);if(edx||edy)drawPText(ctx,'16',edx*sx,edy*sy,_tdE,sf);}
+    if(smx||smy||sdx||sdy||emx||emy||edx||edy){const _mAb=document.getElementById('td_monthAbbr')?.checked,_mCs=gs('td_monthCase')||'upper',_mTxt=fmtTopMonth(S_MONTH.padStart(2,'0'),_mAb,_mCs);if(smx||smy)drawPText(ctx,_mTxt,smx*sx,smy*sy,ts.topMonth,sf);if(emx||emy)drawPText(ctx,_mTxt,emx*sx,emy*sy,_tmE,sf);if(sdx||sdy)drawPText(ctx,'10',sdx*sx,sdy*sy,ts.topDay,sf);if(edx||edy)drawPText(ctx,'16',edx*sx,edy*sy,_tdE,sf);}
     const drsx=gi('drs_x'),drsy=gi('drs_y'),drex=gi('dre_x'),drey=gi('dre_y');
     const S_DATE2=String(+S_DATE+6).padStart(2,'0');
     const startTxt=S_MONTH.padStart(2,'0')+'.'+S_DATE.padStart(2,'0');
@@ -1161,13 +1181,13 @@ function redraw(){
     if(acx||acy){
       const nStyle=ts.artist;const abStyle=ts.artBy||ts.artistLabel;
       const px=Math.max(4,nStyle.size*sf);const abpx=Math.max(4,abStyle.size*sf);
-      const padX=(gi('abp_x')||21),padY=(gi('abp_y')||12);
+      const _pd=artistPad4();const padL=_pd[0],padT=_pd[1],padR=_pd[2],padB=_pd[3];
       ctx.font=abStyle.weight+' '+abpx+'px "'+abStyle.font+'"';ctx.textBaseline='middle';
       const artbyW=showArtBy?ctx.measureText(S_ARTBY+' ').width:0;
       ctx.font=nStyle.weight+' '+px+'px "'+nStyle.font+'"';ctx.textBaseline='middle';
       const nameW=ctx.measureText(S_ART).width;
       const totalW=artbyW+nameW;
-      const boxW=totalW+padX*2*sx,boxH=(Math.max(px,abpx)+padY*2*sy);
+      const boxW=totalW+(padL+padR)*sx,boxH=(Math.max(px,abpx)+(padT+padB)*sy);
       let boxX;
       if(nStyle.align==='left')boxX=0;
       else if(nStyle.align==='center')boxX=-boxW/2;
@@ -1177,8 +1197,8 @@ function redraw(){
       ctx.save();
       ctx.translate(acx*sx,acy*sy);
       if(rad)ctx.rotate(rad);
-      const _dy=document.getElementById('abt_dy')?.value;const midY=boxY+boxH/2+((_dy===''||_dy==null)?2:+_dy)*sy;
-      let curX=boxX+padX*sx;
+      const _dy=document.getElementById('abt_dy')?.value;const midY=boxY+padT*sy+(boxH-(padT+padB)*sy)/2+((_dy===''||_dy==null)?2:+_dy)*sy;
+      let curX=boxX+padL*sx;
       ctx.textBaseline='middle';
       if(showArtBy){
         ctx.font=abStyle.weight+' '+abpx+'px "'+abStyle.font+'"';
@@ -1223,7 +1243,7 @@ function generate(useFolder=false){
   const artistCoords=[gi('ac_x'),gi('ac_y')];
   const artistBgUse=document.getElementById('artistBg_use')?.checked??true;
   const artistBgAlign=gs('artistBg_align')||'right';
-  const artistPadding=[gi('abp_x')||21,gi('abp_y')||12];
+  const artistPadding=artistPad4(); // [좌, 상, 우, 하]
   const artistBgSlice=[gi('abs_left')||32,gi('abs_right')||32];
   const topDateCoords={startMonth:[gi('td_sm_x'),gi('td_sm_y')],startDate:[gi('td_sd_x'),gi('td_sd_y')],endMonth:[gi('td_em_x'),gi('td_em_y')],endDate:[gi('td_ed_x'),gi('td_ed_y')]};
   const _icPerDay=document.getElementById('ic_per_day')?.checked;
@@ -1257,6 +1277,7 @@ function generate(useFolder=false){
     amPmImage:document.getElementById('ampmImg_use')?.checked?{AM:gs('ampmImg_am')||'image/bg_am.png',PM:gs('ampmImg_pm')||'image/bg_pm.png'}:null,
     dayDatePad:document.getElementById('dayDatePad')?.checked||false,
     topDateSplit:document.getElementById('td_split')?.checked||false,
+    topMonthAbbr:document.getElementById('td_monthAbbr')?.checked?(gs('td_monthCase')||'upper'):false,
     artistTextOffsetY:(()=>{const v=document.getElementById('abt_dy')?.value;return(v===''||v==null)?2:+v;})(),
     timeGroup:document.getElementById('tg_use')?.checked?{align:gs('tg_align')||'center',order:gs('tg_order')||'ampmFirst',gap:+gs('tg_gap')||0}:null,
     dateRangeSep:document.getElementById('dateRangeSep')?.value||'',
@@ -1598,10 +1619,11 @@ ${'<scr'+'ipt>'}
     function drawSingleText(context,text,x,y,style){if(!style||style.enabled===false)return;const rad=style.rotate?style.rotate*Math.PI/180:0;if(rad){context.save();context.translate(x,y);context.rotate(rad);x=0;y=0;}context.font=style.weight+' '+style.size+' "'+style.font+'"';context.fillStyle=style.color;context.textAlign=style.align;if('letterSpacing'in context)context.letterSpacing=style.letterSpacing||"0px";if(style.shadow){const s=style.shadow;context.shadowColor=s.color||'rgba(0,0,0,0.4)';context.shadowBlur=s.blur||4;context.shadowOffsetX=s.x||0;context.shadowOffsetY=s.y||0;}if(style.strokes&&style.strokes.length){context.lineJoin="round";for(const _s of style.strokes){context.strokeStyle=_s.color;context.lineWidth=_s.width*2;context.strokeText(text,x,y);}}if(style.strokeColor&&style.strokeWidth){context.strokeStyle=style.strokeColor;context.lineWidth=style.strokeWidth;context.lineJoin="round";context.strokeText(text,x,y);}context.fillText(text,x,y);context.shadowColor='transparent';context.shadowBlur=0;context.shadowOffsetX=0;context.shadowOffsetY=0;if('letterSpacing'in context)context.letterSpacing="0px";if(rad)context.restore();}
     function wrapText(context,text,x,y,maxWidth,style){if(!style||style.enabled===false)return;const _rad=style.rotate?style.rotate*Math.PI/180:0;if(_rad){context.save();context.translate(x,y);context.rotate(_rad);x=0;y=0;}const lineHeight=parseInt(style.size)*(style.lineHeight||1.4);const paragraphs=text.split('//').map(p=>p.trim());const allLines=[];context.font=style.weight+' '+style.size+' "'+style.font+'"';if('letterSpacing'in context)context.letterSpacing=style.letterSpacing||'0px';for(const para of paragraphs){const chars=[...para];let line='';for(const ch of chars){const test=line+ch;if(context.measureText(test).width>maxWidth&&line.length>0){allLines.push(line);line=ch;}else{line=test;}}if(line.length>0)allLines.push(line);}const startY=y-((allLines.length-1)*lineHeight)/2;context.fillStyle=style.color;context.textBaseline='middle';if(style.shadow){const s=style.shadow;context.shadowColor=s.color||'rgba(0,0,0,0.4)';context.shadowBlur=s.blur||4;context.shadowOffsetX=s.x||0;context.shadowOffsetY=s.y||0;}allLines.forEach((line,li)=>{const ly=startY+li*lineHeight;const tw=context.measureText(line).width;let cx;if(style.align==='center')cx=x-tw/2;else if(style.align==='right')cx=x-tw;else cx=x;context.textAlign='left';if(style.strokes&&style.strokes.length){context.lineJoin='round';for(const _s of style.strokes){context.strokeStyle=_s.color;context.lineWidth=_s.width*2;context.strokeText(line,cx,ly);}}if(style.strokeColor&&style.strokeWidth){context.strokeStyle=style.strokeColor;context.lineWidth=style.strokeWidth;context.lineJoin='round';context.strokeText(line,cx,ly);}context.fillText(line,cx,ly);});context.shadowColor='transparent';context.shadowBlur=0;context.shadowOffsetX=0;context.shadowOffsetY=0;if('letterSpacing'in context)context.letterSpacing='0px';context.textAlign=style.align||'left';if(_rad)context.restore();}
     async function drawTimeGroup(ctx,timeTxt,ampm,bx,by,ic){const tg=config.timeGroup,ts=config.textStyles.time||{},as=config.textStyles.amPm||ts;const _m=(t,st)=>{ctx.font=st.weight+' '+st.size+' "'+st.font+'"';if('letterSpacing'in ctx)ctx.letterSpacing=st.letterSpacing||'0px';const w=ctx.measureText(t).width;if('letterSpacing'in ctx)ctx.letterSpacing='0px';return w;};let wT=0;if(timeTxt&&ts.enabled!==false)wT=_m(timeTxt,ts);let img=null,wA=0;if(ampm){img=config.amPmImage?await getCachedImage(config.amPmImage[ampm]):null;if(img)wA=img.width;else if(as.enabled!==false)wA=_m(ampm,as);}if(!wT&&!wA)return;const gap=(wT&&wA)?(tg.gap||0):0,total=wA+gap+wT;const ax=bx+ic.time[0],ay=by+ic.time[1];const hasA=ic.amPm&&(ic.amPm[0]||ic.amPm[1]);const dyA=hasA?(by+ic.amPm[1]-ay):0;const rad=ts.rotate?ts.rotate*Math.PI/180:0;ctx.save();ctx.translate(ax,ay);if(rad)ctx.rotate(rad);ctx.textBaseline='middle';const x0=tg.align==='center'?-total/2:tg.align==='right'?-total:0;const aFirst=tg.order!=='timeFirst';const xA=aFirst?x0:x0+wT+gap,xT=aFirst?x0+wA+gap:x0;if(wA){if(img)ctx.drawImage(img,Math.round(xA),Math.round(dyA-img.height/2));else drawSingleText(ctx,ampm,xA,dyA,Object.assign({},as,{align:'left',rotate:0}));}if(wT)drawSingleText(ctx,timeTxt,xT,0,Object.assign({},ts,{align:'left',rotate:0}));ctx.restore();}
+    function fmtTopMonth(m){const n=parseInt(m,10),cs=config.topMonthAbbr;if(!cs||!(n>=1&&n<=12))return m;const a=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][n-1];return cs==='lower'?a.toLowerCase():cs==='title'?a[0]+a.slice(1).toLowerCase():a;}
     function drawJoinedRange(ctx,segs,xy){const base=segs[0][1]||{};if(base.enabled===false)return;const ws=segs.map(([t,st])=>{st=st||base;ctx.font=st.weight+' '+st.size+' "'+st.font+'"';if('letterSpacing'in ctx)ctx.letterSpacing=st.letterSpacing||'0px';return ctx.measureText(t).width;});if('letterSpacing'in ctx)ctx.letterSpacing='0px';const total=ws.reduce((a,b)=>a+b,0);const rad=base.rotate?base.rotate*Math.PI/180:0;ctx.save();ctx.translate(xy[0],xy[1]);if(rad)ctx.rotate(rad);ctx.textBaseline='middle';let cx=base.align==='center'?-total/2:base.align==='right'?-total:0;segs.forEach(([t,st],i)=>{st=Object.assign({},st||base,{align:'left',rotate:0,enabled:true});drawSingleText(ctx,t,cx,0,st);cx+=ws[i];});ctx.restore();}
     function draw3SliceHorizontal(ctx,img,x,y,w,h,leftSlice,rightSlice){if(!img||!img.width)return;const sw2=img.width-leftSlice-rightSlice;const dw2=Math.ceil(w)-leftSlice-rightSlice;if(sw2<0)return;if(dw2<0){const k=Math.ceil(w)/(leftSlice+rightSlice),lw=Math.round(leftSlice*k);ctx.drawImage(img,0,0,leftSlice,img.height,Math.floor(x),Math.floor(y),lw,Math.ceil(h));ctx.drawImage(img,img.width-rightSlice,0,rightSlice,img.height,Math.floor(x)+lw,Math.floor(y),Math.ceil(w)-lw,Math.ceil(h));return;}const dx=Math.floor(x),dy=Math.floor(y),dh=Math.ceil(h);ctx.drawImage(img,0,0,leftSlice,img.height,dx,dy,leftSlice,dh);ctx.drawImage(img,leftSlice,0,sw2,img.height,dx+leftSlice-0.5,dy,dw2+1,dh);ctx.drawImage(img,leftSlice+sw2,0,rightSlice,img.height,dx+leftSlice+dw2,dy,rightSlice,dh);}
     let fontsReady=false;
-    async function drawSchedule(){if(!fontsReady){needsRedraw=true;return;}if(isDrawing){needsRedraw=true;return;}isDrawing=true;try{const[mainBg,iconChzzk,iconYoutube,iconTwitch,iconSoop,iconCime,artistBgImg]=await Promise.all([getCachedImage(config.imgSrc),getCachedImage(config.platforms.chzzk),getCachedImage(config.platforms.youtube),getCachedImage(config.platforms.twitch),getCachedImage(config.platforms.soop),getCachedImage(config.platforms.cime),getCachedImage(config.artistBgImage)]);ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);if(uploadedIllust){const w=uploadedIllust.width*imgState.scale;const h=uploadedIllust.height*imgState.scale;const cx=imgState.x+w/2;const cy=imgState.y+h/2;ctx.save();ctx.translate(cx,cy);if(imgState.rotate)ctx.rotate(imgState.rotate*Math.PI/180);ctx.scale(imgState.flipH?-1:1,imgState.flipV?-1:1);ctx.drawImage(uploadedIllust,-w/2,-h/2,w,h);ctx.restore();}if(!mainBg){ctx.fillStyle="#333333";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#ff6b6b";ctx.font="bold 50px 'Malgun Gothic'";ctx.textAlign="center";ctx.fillText("배경 이미지(image/bg.png)를 찾을 수 없습니다!",canvas.width/2,canvas.height/2-50);}else{ctx.drawImage(mainBg,0,0,canvas.width,canvas.height);}if(weekData.startMonth){const tc=config.topDateCoords;ctx.textBaseline="middle";drawSingleText(ctx,weekData.startMonth,tc.startMonth[0],tc.startMonth[1],config.textStyles.topMonth);drawSingleText(ctx,weekData.endMonth,tc.endMonth[0],tc.endMonth[1],config.topDateSplit?(config.textStyles.topMonthEnd||config.textStyles.topMonth):config.textStyles.topMonth);drawSingleText(ctx,weekData.startDate,tc.startDate[0],tc.startDate[1],config.textStyles.topDay);drawSingleText(ctx,weekData.endDate,tc.endDate[0],tc.endDate[1],config.topDateSplit?(config.textStyles.topDayEnd||config.textStyles.topDay):config.textStyles.topDay);const startText=weekData.startMonth+'.'+weekData.startDate;const endText=weekData.endMonth+'.'+weekData.endDate;if(config.dateRangeSep&&config.dateRangeStartCoords){drawJoinedRange(ctx,[[startText,config.textStyles.dateRangeStart],[config.dateRangeSep,config.textStyles.dateRangeSep||config.textStyles.dateRangeStart],[endText,config.textStyles.dateRangeEnd||config.textStyles.dateRangeStart]],config.dateRangeStartCoords);}else{if(config.dateRangeStartCoords){const[sx,sy]=config.dateRangeStartCoords;drawSingleText(ctx,startText,sx,sy,config.textStyles.dateRangeStart||{});}if(config.dateRangeEndCoords){const[ex,ey]=config.dateRangeEndCoords;drawSingleText(ctx,endText,ex,ey,config.textStyles.dateRangeEnd||{});}}}const iconMap={chzzk:iconChzzk,youtube:iconYoutube,twitch:iconTwitch,soop:iconSoop,cime:iconCime};ctx.textBaseline="middle";for(const[i,day]of['mon','tue','wed','thu','fri','sat','sun'].entries()){const dc=config.dayConfig[day];if(!dc)continue;const[boxX,boxY]=dc.boxCoords;const[boxW,boxH]=dc.boxSize;const isOnline=document.getElementById(day+'_type').checked;const boxImg=await getCachedImage(isOnline?dc.boxOn:dc.boxOff);if(boxImg){ctx.drawImage(boxImg,boxX,boxY,boxW,boxH);}if(weekData.dayTexts[i]){const dateStyle=isOnline?(config.textStyles.dayDateOn||config.textStyles.dayDate):(config.textStyles.dayDateOff||config.textStyles.dayDate);const _icDate=config.innerCoords[day]||config.innerCoords;const dateCoords=isOnline?_icDate.dateOn:_icDate.dateOff;drawSingleText(ctx,weekData.dayTexts[i],boxX+dateCoords[0],boxY+dateCoords[1],dateStyle);}if(isOnline){const _ic=config.innerCoords[day]||config.innerCoords;const main=document.getElementById(day).value;const sub=(config.textStyles.subTitle&&config.textStyles.subTitle.enabled===false)?'':document.getElementById(day+'_sub').value;if(main){const parsedMain=applySizeTag(main,config.textStyles.mainTitle);const titleY=sub?_ic.title[1]:(_ic.title[1]+_ic.sub[1])/2;wrapText(ctx,parsedMain.text,boxX+_ic.title[0],boxY+titleY,config.textMaxWidth,parsedMain.style);}if(sub){const parsedSub=applySizeTag(sub,config.textStyles.subTitle);wrapText(ctx,parsedSub.text,boxX+_ic.sub[0],boxY+_ic.sub[1],config.textMaxWidth,parsedSub.style);}const time=document.getElementById(day+'_time').value;if(time&&!config.timeGroup)drawSingleText(ctx,to12Hour(time),boxX+_ic.time[0],boxY+_ic.time[1],config.textStyles.time);const icon=iconMap[document.getElementById(day+'_platform').value];if(icon)ctx.drawImage(icon,boxX+_ic.icon[0],boxY+_ic.icon[1],config.iconSize[0],config.iconSize[1]);const _tval=document.getElementById(day+'_time')?.value||'';const _th=parseInt(_tval.split(':')[0]||'-1');const dayAmPm=config.time24h?'':(_th>=0?(_th<12?'AM':'PM'):'');if(config.timeGroup){await drawTimeGroup(ctx,time?to12Hour(time):'',dayAmPm,boxX,boxY,_ic);}else if(dayAmPm&&_ic.amPm&&(_ic.amPm[0]||_ic.amPm[1])){const _ampmImg=config.amPmImage?await getCachedImage(config.amPmImage[dayAmPm]):null;if(_ampmImg){ctx.drawImage(_ampmImg,Math.round(boxX+_ic.amPm[0]-_ampmImg.width/2),Math.round(boxY+_ic.amPm[1]-_ampmImg.height/2));}else drawSingleText(ctx,dayAmPm,boxX+_ic.amPm[0],boxY+_ic.amPm[1],config.textStyles.amPm||config.textStyles.time);}}}const artistName=document.getElementById('artistName').value;if(artistName){ctx.textBaseline="middle";const nStyle=config.textStyles.artist;const abStyle=config.textStyles.artBy||config.textStyles.artistLabel;const artByText=config.artByText||"Art by";const showArtBy=config.showArtBy!==false;ctx.font=abStyle.weight+' '+abStyle.size+' "'+abStyle.font+'"';if('letterSpacing'in ctx)ctx.letterSpacing=abStyle.letterSpacing||"0px";const artbyW=showArtBy?ctx.measureText(artByText+' ').width:0;ctx.font=nStyle.weight+' '+nStyle.size+' "'+nStyle.font+'"';if('letterSpacing'in ctx)ctx.letterSpacing=nStyle.letterSpacing||"0px";const nameW=ctx.measureText(artistName).width;const totalW=artbyW+nameW;const boxW=totalW+config.artistPadding[0]*2;const boxH=Math.max(parseInt(nStyle.size),parseInt(abStyle.size))+config.artistPadding[1]*2;const _ac=config.artistCoords;let boxX;if(nStyle.align==='left')boxX=0;else if(nStyle.align==='center')boxX=-boxW/2;else boxX=-boxW;const boxY=-boxH;const rad=nStyle.rotate?nStyle.rotate*Math.PI/180:0;ctx.save();ctx.translate(_ac[0],_ac[1]);if(rad)ctx.rotate(rad);if(artistBgImg){draw3SliceHorizontal(ctx,artistBgImg,boxX,boxY,boxW,boxH,config.artistBgSlice[0],config.artistBgSlice[1]);}const midY=boxY+boxH/2+(config.artistTextOffsetY!=null?config.artistTextOffsetY:2);let curX=boxX+config.artistPadding[0];ctx.textBaseline='middle';if(showArtBy){ctx.font=abStyle.weight+' '+abStyle.size+' "'+abStyle.font+'"';if('letterSpacing'in ctx)ctx.letterSpacing=abStyle.letterSpacing||"0px";ctx.textAlign='left';ctx.fillStyle=abStyle.color;ctx.fillText(artByText+' ',curX,midY);curX+=artbyW;}ctx.font=nStyle.weight+' '+nStyle.size+' "'+nStyle.font+'"';if('letterSpacing'in ctx)ctx.letterSpacing=nStyle.letterSpacing||"0px";ctx.textAlign='left';ctx.fillStyle=nStyle.color;ctx.fillText(artistName,curX,midY);if('letterSpacing'in ctx)ctx.letterSpacing="0px";ctx.restore();}}finally{isDrawing=false;if(needsRedraw){needsRedraw=false;drawSchedule();}}}
+    async function drawSchedule(){if(!fontsReady){needsRedraw=true;return;}if(isDrawing){needsRedraw=true;return;}isDrawing=true;try{const[mainBg,iconChzzk,iconYoutube,iconTwitch,iconSoop,iconCime,artistBgImg]=await Promise.all([getCachedImage(config.imgSrc),getCachedImage(config.platforms.chzzk),getCachedImage(config.platforms.youtube),getCachedImage(config.platforms.twitch),getCachedImage(config.platforms.soop),getCachedImage(config.platforms.cime),getCachedImage(config.artistBgImage)]);ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);if(uploadedIllust){const w=uploadedIllust.width*imgState.scale;const h=uploadedIllust.height*imgState.scale;const cx=imgState.x+w/2;const cy=imgState.y+h/2;ctx.save();ctx.translate(cx,cy);if(imgState.rotate)ctx.rotate(imgState.rotate*Math.PI/180);ctx.scale(imgState.flipH?-1:1,imgState.flipV?-1:1);ctx.drawImage(uploadedIllust,-w/2,-h/2,w,h);ctx.restore();}if(!mainBg){ctx.fillStyle="#333333";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#ff6b6b";ctx.font="bold 50px 'Malgun Gothic'";ctx.textAlign="center";ctx.fillText("배경 이미지(image/bg.png)를 찾을 수 없습니다!",canvas.width/2,canvas.height/2-50);}else{ctx.drawImage(mainBg,0,0,canvas.width,canvas.height);}if(weekData.startMonth){const tc=config.topDateCoords;ctx.textBaseline="middle";drawSingleText(ctx,fmtTopMonth(weekData.startMonth),tc.startMonth[0],tc.startMonth[1],config.textStyles.topMonth);drawSingleText(ctx,fmtTopMonth(weekData.endMonth),tc.endMonth[0],tc.endMonth[1],config.topDateSplit?(config.textStyles.topMonthEnd||config.textStyles.topMonth):config.textStyles.topMonth);drawSingleText(ctx,weekData.startDate,tc.startDate[0],tc.startDate[1],config.textStyles.topDay);drawSingleText(ctx,weekData.endDate,tc.endDate[0],tc.endDate[1],config.topDateSplit?(config.textStyles.topDayEnd||config.textStyles.topDay):config.textStyles.topDay);const startText=weekData.startMonth+'.'+weekData.startDate;const endText=weekData.endMonth+'.'+weekData.endDate;if(config.dateRangeSep&&config.dateRangeStartCoords){drawJoinedRange(ctx,[[startText,config.textStyles.dateRangeStart],[config.dateRangeSep,config.textStyles.dateRangeSep||config.textStyles.dateRangeStart],[endText,config.textStyles.dateRangeEnd||config.textStyles.dateRangeStart]],config.dateRangeStartCoords);}else{if(config.dateRangeStartCoords){const[sx,sy]=config.dateRangeStartCoords;drawSingleText(ctx,startText,sx,sy,config.textStyles.dateRangeStart||{});}if(config.dateRangeEndCoords){const[ex,ey]=config.dateRangeEndCoords;drawSingleText(ctx,endText,ex,ey,config.textStyles.dateRangeEnd||{});}}}const iconMap={chzzk:iconChzzk,youtube:iconYoutube,twitch:iconTwitch,soop:iconSoop,cime:iconCime};ctx.textBaseline="middle";for(const[i,day]of['mon','tue','wed','thu','fri','sat','sun'].entries()){const dc=config.dayConfig[day];if(!dc)continue;const[boxX,boxY]=dc.boxCoords;const[boxW,boxH]=dc.boxSize;const isOnline=document.getElementById(day+'_type').checked;const boxImg=await getCachedImage(isOnline?dc.boxOn:dc.boxOff);if(boxImg){ctx.drawImage(boxImg,boxX,boxY,boxW,boxH);}if(weekData.dayTexts[i]){const dateStyle=isOnline?(config.textStyles.dayDateOn||config.textStyles.dayDate):(config.textStyles.dayDateOff||config.textStyles.dayDate);const _icDate=config.innerCoords[day]||config.innerCoords;const dateCoords=isOnline?_icDate.dateOn:_icDate.dateOff;drawSingleText(ctx,weekData.dayTexts[i],boxX+dateCoords[0],boxY+dateCoords[1],dateStyle);}if(isOnline){const _ic=config.innerCoords[day]||config.innerCoords;const main=document.getElementById(day).value;const sub=(config.textStyles.subTitle&&config.textStyles.subTitle.enabled===false)?'':document.getElementById(day+'_sub').value;if(main){const parsedMain=applySizeTag(main,config.textStyles.mainTitle);const titleY=sub?_ic.title[1]:(_ic.title[1]+_ic.sub[1])/2;wrapText(ctx,parsedMain.text,boxX+_ic.title[0],boxY+titleY,config.textMaxWidth,parsedMain.style);}if(sub){const parsedSub=applySizeTag(sub,config.textStyles.subTitle);wrapText(ctx,parsedSub.text,boxX+_ic.sub[0],boxY+_ic.sub[1],config.textMaxWidth,parsedSub.style);}const time=document.getElementById(day+'_time').value;if(time&&!config.timeGroup)drawSingleText(ctx,to12Hour(time),boxX+_ic.time[0],boxY+_ic.time[1],config.textStyles.time);const icon=iconMap[document.getElementById(day+'_platform').value];if(icon)ctx.drawImage(icon,boxX+_ic.icon[0],boxY+_ic.icon[1],config.iconSize[0],config.iconSize[1]);const _tval=document.getElementById(day+'_time')?.value||'';const _th=parseInt(_tval.split(':')[0]||'-1');const dayAmPm=config.time24h?'':(_th>=0?(_th<12?'AM':'PM'):'');if(config.timeGroup){await drawTimeGroup(ctx,time?to12Hour(time):'',dayAmPm,boxX,boxY,_ic);}else if(dayAmPm&&_ic.amPm&&(_ic.amPm[0]||_ic.amPm[1])){const _ampmImg=config.amPmImage?await getCachedImage(config.amPmImage[dayAmPm]):null;if(_ampmImg){ctx.drawImage(_ampmImg,Math.round(boxX+_ic.amPm[0]-_ampmImg.width/2),Math.round(boxY+_ic.amPm[1]-_ampmImg.height/2));}else drawSingleText(ctx,dayAmPm,boxX+_ic.amPm[0],boxY+_ic.amPm[1],config.textStyles.amPm||config.textStyles.time);}}}const artistName=document.getElementById('artistName').value;if(artistName){ctx.textBaseline="middle";const nStyle=config.textStyles.artist;const abStyle=config.textStyles.artBy||config.textStyles.artistLabel;const artByText=config.artByText||"Art by";const showArtBy=config.showArtBy!==false;ctx.font=abStyle.weight+' '+abStyle.size+' "'+abStyle.font+'"';if('letterSpacing'in ctx)ctx.letterSpacing=abStyle.letterSpacing||"0px";const artbyW=showArtBy?ctx.measureText(artByText+' ').width:0;ctx.font=nStyle.weight+' '+nStyle.size+' "'+nStyle.font+'"';if('letterSpacing'in ctx)ctx.letterSpacing=nStyle.letterSpacing||"0px";const nameW=ctx.measureText(artistName).width;const totalW=artbyW+nameW;const _ap=config.artistPadding.length>=4?config.artistPadding:[config.artistPadding[0],config.artistPadding[1],config.artistPadding[0],config.artistPadding[1]];const boxW=totalW+_ap[0]+_ap[2];const boxH=Math.max(parseInt(nStyle.size),parseInt(abStyle.size))+_ap[1]+_ap[3];const _ac=config.artistCoords;let boxX;if(nStyle.align==='left')boxX=0;else if(nStyle.align==='center')boxX=-boxW/2;else boxX=-boxW;const boxY=-boxH;const rad=nStyle.rotate?nStyle.rotate*Math.PI/180:0;ctx.save();ctx.translate(_ac[0],_ac[1]);if(rad)ctx.rotate(rad);if(artistBgImg){draw3SliceHorizontal(ctx,artistBgImg,boxX,boxY,boxW,boxH,config.artistBgSlice[0],config.artistBgSlice[1]);}const midY=boxY+_ap[1]+(boxH-_ap[1]-_ap[3])/2+(config.artistTextOffsetY!=null?config.artistTextOffsetY:2);let curX=boxX+_ap[0];ctx.textBaseline='middle';if(showArtBy){ctx.font=abStyle.weight+' '+abStyle.size+' "'+abStyle.font+'"';if('letterSpacing'in ctx)ctx.letterSpacing=abStyle.letterSpacing||"0px";ctx.textAlign='left';ctx.fillStyle=abStyle.color;ctx.fillText(artByText+' ',curX,midY);curX+=artbyW;}ctx.font=nStyle.weight+' '+nStyle.size+' "'+nStyle.font+'"';if('letterSpacing'in ctx)ctx.letterSpacing=nStyle.letterSpacing||"0px";ctx.textAlign='left';ctx.fillStyle=nStyle.color;ctx.fillText(artistName,curX,midY);if('letterSpacing'in ctx)ctx.letterSpacing="0px";ctx.restore();}}finally{isDrawing=false;if(needsRedraw){needsRedraw=false;drawSchedule();}}}
     function saveData(showAlert=false){const data={};document.querySelectorAll('.sched-input,.sched-select').forEach(el=>{data[el.id]=el.value;});document.querySelectorAll('.sched-toggle').forEach(chk=>{data[chk.id]=chk.checked;});data.illust=illustBase64;data.imgState=imgState;try{localStorage.setItem('scheduleDataFinal',JSON.stringify(data));}catch{data.illust=null;localStorage.setItem('scheduleDataFinal',JSON.stringify(data));if(showAlert)alert("첨부된 이미지 용량이 커서 브라우저에 임시 저장할 수 없습니다.");}}
     function loadData(){const saved=localStorage.getItem('scheduleDataFinal');if(!saved)return;const data=JSON.parse(saved);for(const key in data){if(key==='imgState'||key==='illust')continue;const el=document.getElementById(key);if(el)el.type==='checkbox'?(el.checked=data[key]):(el.value=data[key]);}if(data.imgState)imgState=data.imgState;if(data.illust){illustBase64=data.illust;loadIllustImage(illustBase64,false);document.getElementById('uploadFileName').textContent="저장된 일러스트 불러옴";document.getElementById('dropZone').style.display='none';document.getElementById('uploadPreview').style.display='block';document.getElementById('imageControlPanel').style.display='block';canvas.classList.add('draggable');}if(document.getElementById('weekPicker').value)handleDateSelect();['mon','tue','wed','thu','fri','sat','sun'].forEach(day=>{toggleInputs(day);const ti=document.getElementById(day+'_time');const tb=document.getElementById(day+'_timebtn');if(ti&&tb&&ti.value)tb.textContent=ti.value;});}
     function clearData(){if(!confirm("모든 텍스트를 초기화하시겠습니까?"))return;document.querySelectorAll('.sched-input').forEach(el=>{el.value='';});document.querySelectorAll('.platform-select').forEach(el=>{el.value='none';});document.querySelectorAll('.sched-toggle').forEach(toggle=>{toggle.checked=true;toggleInputs(toggle.id.replace('_type',''));});removeIllust();['mon','tue','wed','thu','fri','sat','sun'].forEach(d=>{const tb=document.getElementById(d+'_timebtn');if(tb)tb.textContent='시간';});weekData={startMonth:"",startDate:"",endMonth:"",endDate:"",dayTexts:[]};saveData();drawSchedule();}
@@ -1697,15 +1719,16 @@ function collectState(){
    'ic_date_on_x','ic_date_on_y','ic_date_off_x','ic_date_off_y',
    'ic_title_x','ic_title_y','ic_sub_x','ic_sub_y',
    'ic_time_x','ic_time_y','ic_icon_x','ic_icon_y','ic_ampm_x','ic_ampm_y','textMaxWidth',
-   'abs_left','abs_right','abp_x','abp_y','abt_dy','artistBg_align','artistBg_path',
+   'abs_left','abs_right','abp_x','abp_y','abp_r','abp_b','abt_dy','artistBg_align','artistBg_path',
    'pi_chzzk_src','pi_youtube_src','pi_twitch_src','pi_soop_src','pi_cime_src',
-   'ampmImg_am','ampmImg_pm','tg_align','tg_order','tg_gap','tg_boxes'
+   'ampmImg_am','ampmImg_pm','td_monthCase','tg_align','tg_order','tg_gap','tg_boxes'
   ].forEach(id=>{const el=document.getElementById(id);if(el)s[id]=el.value;});
   s.artistBg_use=document.getElementById('artistBg_use')?.checked??true;
   s.ampmImg_use=document.getElementById('ampmImg_use')?.checked||false;
   s.dayDatePad=document.getElementById('dayDatePad')?.checked||false;
   s.tg_use=document.getElementById('tg_use')?.checked||false;
   s.td_split=document.getElementById('td_split')?.checked||false;
+  s.td_monthAbbr=document.getElementById('td_monthAbbr')?.checked||false;
   s.showTextPreview=document.getElementById('showTextPreview')?.checked??false;
   TS_DEFS.forEach(ts=>{['font','size','weight','color','align','sc','sw','strokes','rot','lh','ls','subFont','shc','shb','shx','shy'].forEach(k=>{const el=document.getElementById('ts_'+ts.id+'_'+k);if(el)s['ts_'+ts.id+'_'+k]=el.value;});const enEl=document.getElementById('ts_'+ts.id+'_en');if(enEl)s['ts_'+ts.id+'_en']=enEl.checked;});
   s._adobeKitId=(document.getElementById('adobeKitId')?.value||'').trim();
@@ -1783,13 +1806,16 @@ function applyState(s){
   // 예전 이름(ampm_am/pm.png) 프리셋은 새 이름으로 변환
   ['ampmImg_am','ampmImg_pm'].forEach(id=>{const el=document.getElementById(id);if(el&&/ampm_(am|pm)\.png$/.test(el.value))el.value=el.value.replace(/ampm_(am|pm)\.png$/,'bg_$1.png');});
   {const cb=document.getElementById('td_split');if(cb){if(s.td_split)cb.dataset.touched='1';syncTdSplitVisual();}}
+  if(s.abp_r===undefined&&s.abp_x!==undefined){const el=document.getElementById('abp_r');if(el)el.value=s.abp_x;}
+  if(s.abp_b===undefined&&s.abp_y!==undefined){const el=document.getElementById('abp_b');if(el)el.value=s.abp_y;}
   if(s.artistBg_use!==undefined){const cb=document.getElementById('artistBg_use');if(cb)cb.checked=!!s.artistBg_use;}
   if(s.artistBg_align){const sel=document.getElementById('artistBg_align');if(sel)sel.value=s.artistBg_align;}
   // 플랫폼 아이콘 src 복원 시 레이블 업데이트
   ['chzzk','youtube','twitch','soop','cime'].forEach(p=>{
     const src=document.getElementById('pi_'+p+'_src');
     const lbl=document.getElementById('pi_'+p+'_label');
-    if(src&&src.value&&src.value.startsWith('data:')&&lbl){lbl.textContent='✅ 저장됨';lbl.style.color='#44ff88';}
+    if(src&&src.value&&src.value.startsWith('data:')&&lbl){lbl.textContent='✅ 저장됨 (내장)';lbl.style.color='#44ff88';}
+    else updatePlatformIconLabel(p);
   });
 }
 function autoSave(){const state=collectState();try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}}
@@ -1815,6 +1841,19 @@ function pasteDayCoords(day){
   const btn=document.querySelector(`[onclick="pasteDayCoords('${day}')"]`);
   if(btn){const orig=btn.textContent;btn.textContent='✅ 완료';setTimeout(()=>btn.textContent=orig,900);}
 }
+const PLATFORM_KEYS=['chzzk','youtube','twitch','soop','cime'];
+function updatePlatformIconLabel(k){
+  const src=document.getElementById('pi_'+k+'_src')?.value||'',lbl=document.getElementById('pi_'+k+'_label');if(!lbl)return;
+  if(src.startsWith('data:')){if(!/^✅/.test(lbl.textContent))lbl.textContent='✅ 업로드됨 (내장)';lbl.style.color='#44ff88';lbl.title='HTML에 직접 내장';}
+  else{lbl.textContent='📂 image/icon_'+k+'.png';lbl.style.color='#88aaff';lbl.title='결과물 옆 image/ 폴더의 파일을 사용';}
+}
+function resetPlatformIcon(k){
+  const src=document.getElementById('pi_'+k+'_src');if(src)src.value='';
+  const f=document.getElementById('pi_'+k+'_file');if(f)f.value='';
+  updatePlatformIconLabel(k);scheduleAutoSave();
+}
+function resetAllPlatformIcons(){PLATFORM_KEYS.forEach(resetPlatformIcon);}
+setTimeout(()=>PLATFORM_KEYS.forEach(updatePlatformIconLabel),0);
 function onPlatformIconUpload(platform, event){
   const file = event.target.files[0];
   if(!file) return;
@@ -2180,7 +2219,7 @@ async function applyPsd(psd){
   onPerDayInput();
 
   // ---------- 6) 아이콘 ----------
-  ['chzzk','youtube','twitch','soop','cime'].forEach(k=>{_setVal('pi_'+k+'_src','');const lb=document.getElementById('pi_'+k+'_label');if(lb){lb.textContent='PSD 이미지 사용';lb.style.color='#88aaff';}});
+  PLATFORM_KEYS.forEach(k=>{_setVal('pi_'+k+'_src','');updatePlatformIconLabel(k);});
   if(iconUnionRel){
     _setVal('is_w',iconUnionRel.w);_setVal('is_h',iconUnionRel.h);
     const gStrokes=_enabledStrokes(platformGroupFirst);
@@ -2228,14 +2267,18 @@ async function applyPsd(psd){
       const fsz=Math.round(Math.max(iName.size,iBy?iBy.size:0)),tb=geo.bbox;
       if(bb){
         const gl=tb.x-bb.x,gr=bb.x+bb.w-(tb.x+tb.w);
-        _setVal('abp_x',Math.max(0,Math.round(align==='left'?gl:align==='right'?gr:(gl+gr)/2)));
-        _setVal('abp_y',Math.max(0,Math.round((bb.h-fsz)/2)));
+        _setVal('abp_x',Math.max(0,Math.round(gl)));_setVal('abp_r',Math.max(0,Math.round(gr)));
+        // 상/하: 결과물에서 글자 중심 = 상패딩 + 글자크기/2 + Y보정 이 PSD 글자 중심과 맞도록
+        const _dy0=padVal('abt_dy',2),midPsd=_anchor(geo,fam.artist||geo.font)[1];
+        let pt=Math.round(midPsd-_dy0-fsz/2-bb.y),pb=bb.h-fsz-pt;
+        if(pt<0||pb<0){pt=Math.max(0,Math.round((bb.h-fsz)/2));pb=Math.max(0,bb.h-fsz-pt);}
+        _setVal('abp_y',pt);_setVal('abp_b',pb);
         const ax=align==='left'?bb.x:align==='center'?bb.x+bb.w/2:bb.x+bb.w;
         _setVal('ac_x',Math.round(ax));_setVal('ac_y',Math.round(bb.y+bb.h));
         _setVal('al_x',bb.x);_setVal('al_y',bb.y);
       }else{
         // 배경 없음: 패딩 0, 텍스트 기준선/회전을 그대로 따라감
-        _setVal('abp_x',0);_setVal('abp_y',0);
+        _setVal('abp_x',0);_setVal('abp_y',0);_setVal('abp_r',0);_setVal('abp_b',0);
         const ac=_toWorld(geo,_alignLocalX(geo),_midLocalY(geo,fam.artist||geo.font)+fsz/2-2);
         _setVal('ac_x',Math.round(ac[0]));_setVal('ac_y',Math.round(ac[1]));
         _setVal('al_x',tb.x);_setVal('al_y',tb.y);
